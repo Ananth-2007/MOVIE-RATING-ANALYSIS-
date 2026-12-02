@@ -1,0 +1,951 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CineScope - Tamil Movie Analysis</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
+
+body{background:#090d19;color:white}
+
+header{
+    padding:22px 6%;
+    background:#17142e;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:15px;
+    border-bottom:1px solid #393052;
+}
+
+.logo{font-size:27px;font-weight:bold;color:#a78bfa}
+.logo span{color:white}
+
+nav a{
+    color:#ddd;
+    text-decoration:none;
+    margin:10px;
+    font-size:14px;
+}
+
+nav a:hover{color:#a78bfa}
+
+.hero{
+    padding:65px 7%;
+    background:linear-gradient(120deg,#211b42,#172c48,#302052);
+}
+
+.hero h1{font-size:clamp(30px,5vw,48px);margin-bottom:15px}
+.hero h1 span{color:#b69aff}
+.hero p{color:#cbd5e1;line-height:1.8;max-width:700px}
+
+.container{width:90%;max-width:1400px;margin:40px auto}
+
+.heading{font-size:25px;margin-bottom:20px}
+.heading span{color:#a78bfa}
+
+.stats{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
+    gap:18px;
+}
+
+.stat{
+    background:#171f35;
+    padding:23px;
+    border-radius:12px;
+    border:1px solid #303b56;
+}
+
+.stat p{color:#aab4cb;font-size:13px}
+.stat h2{color:#b69aff;margin-top:13px;font-size:29px}
+
+.toolbar{
+    display:flex;
+    flex-wrap:wrap;
+    gap:12px;
+    margin:25px 0;
+}
+
+input,select{
+    padding:13px;
+    border-radius:8px;
+    background:#171f35;
+    color:white;
+    border:1px solid #3c4560;
+}
+
+input{flex:1;min-width:190px}
+
+button{
+    background:#7956dc;
+    color:white;
+    border:none;
+    padding:12px 18px;
+    border-radius:7px;
+    cursor:pointer;
+    font-weight:bold;
+}
+
+button:hover{background:#9a7cf0}
+
+.movie-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(210px,1fr));
+    gap:22px;
+}
+
+.movie{
+    background:#171f35;
+    border:1px solid #303b56;
+    border-radius:13px;
+    overflow:hidden;
+    cursor:pointer;
+    transition:.3s;
+}
+
+.movie:hover{
+    transform:translateY(-7px);
+    border-color:#a78bfa;
+    box-shadow:0 8px 25px #7855d833;
+}
+
+.poster{
+    height:245px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    text-align:center;
+    padding:20px;
+    position:relative;
+}
+
+.poster h2{font-size:23px;text-shadow:0 3px 10px black}
+.poster .year{
+    position:absolute;
+    top:12px;
+    left:12px;
+    background:#090d19c9;
+    padding:7px;
+    border-radius:5px;
+}
+
+.movie-info{padding:17px}
+.movie-info h3{margin-bottom:10px}
+.movie-info p{color:#aab4cb;font-size:13px;margin:8px 0}
+.rating{color:#ffc857!important;font-size:19px!important;font-weight:bold}
+.click-text{color:#b69aff!important;font-size:12px!important}
+
+.charts{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(280px,1fr));
+    gap:20px;
+}
+
+.chart{
+    background:#171f35;
+    padding:22px;
+    border-radius:12px;
+    border:1px solid #303b56;
+    min-width:0;
+}
+
+.chart h3{margin-bottom:20px;color:#c4b5fd}
+
+canvas{max-width:100%}
+
+table{width:100%;border-collapse:collapse;min-width:550px}
+th,td{padding:14px;text-align:left;border-bottom:1px solid #39415a}
+th{color:#b69aff}
+
+.table-wrap{overflow-x:auto}
+
+.report{
+    background:linear-gradient(120deg,#211b42,#172c48);
+    padding:30px;
+    border-radius:13px;
+    line-height:2;
+}
+
+.report h2{color:#b69aff;margin-bottom:12px}
+
+/* MOVIE DETAILS POPUP */
+
+.modal{
+    display:none;
+    position:fixed;
+    z-index:1000;
+    inset:0;
+    background:rgba(0,0,0,.88);
+    padding:20px;
+    overflow-y:auto;
+    align-items:center;
+    justify-content:center;
+}
+
+.modal-content{
+    width:100%;
+    max-width:850px;
+    background:#171f35;
+    border:1px solid #7656cf;
+    border-radius:16px;
+    overflow:hidden;
+    position:relative;
+    margin:auto;
+    animation:show .3s ease;
+}
+
+@keyframes show{
+    from{transform:translateY(20px);opacity:0}
+    to{transform:translateY(0);opacity:1}
+}
+
+.modal-top{
+    min-height:230px;
+    padding:35px;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    align-items:center;
+    text-align:center;
+}
+
+.modal-top h1{font-size:35px;margin-top:12px}
+
+.close{
+    position:absolute;
+    top:12px;
+    right:15px;
+    background:#e34865;
+    font-size:20px;
+    padding:7px 13px;
+}
+
+.details-body{padding:28px}
+
+.details-body h2{color:#b69aff;margin-bottom:15px}
+
+.details-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(170px,1fr));
+    gap:13px;
+    margin-bottom:25px;
+}
+
+.detail-box{
+    background:#242e49;
+    padding:16px;
+    border-radius:9px;
+}
+
+.detail-box small{color:#aab4cb}
+.detail-box h3{margin-top:8px;font-size:15px}
+
+.story{
+    color:#cbd5e1;
+    line-height:1.9;
+    margin-bottom:22px;
+}
+
+.modal-buttons{display:flex;gap:10px;flex-wrap:wrap}
+
+footer{
+    text-align:center;
+    color:#8995ad;
+    padding:30px;
+    margin-top:40px;
+    border-top:1px solid #303b56;
+}
+
+.note{color:#8995ad;font-size:12px;line-height:1.7;margin-top:15px}
+
+@media(max-width:600px){
+    header{padding:20px}
+    nav a{margin:6px;font-size:12px}
+    .container{width:93%}
+    .modal-top h1{font-size:27px}
+    .details-body{padding:18px}
+}
+
+@media print{
+    header,nav,button,.toolbar,footer,.modal{display:none!important}
+    body{background:white;color:black}
+    .stat,.chart,.report{background:white;color:black}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">CINE<span>SCOPE</span> 🎬</div>
+
+    <nav>
+        <a href="#dashboard">Dashboard</a>
+        <a href="#movies">Movies</a>
+        <a href="#analysis">Analysis</a>
+        <a href="#rankings">Rankings</a>
+        <a href="#report">Report</a>
+    </nav>
+</header>
+
+<section class="hero">
+    <h1>Explore Tamil Cinema Through <span>Data Analytics</span></h1>
+    <p>
+        Discover Tamil movies, explore movie information,
+        compare ratings and analyze cinema trends through
+        interactive visualizations.
+    </p>
+</section>
+
+<main class="container">
+
+<!-- DASHBOARD -->
+
+<section id="dashboard">
+<h2 class="heading">Analytics <span>Dashboard</span></h2>
+
+<div class="stats">
+    <div class="stat">
+        <p>TOTAL MOVIES</p>
+        <h2 id="total">20</h2>
+    </div>
+
+    <div class="stat">
+        <p>AVERAGE RATING</p>
+        <h2 id="average">0.00</h2>
+    </div>
+
+    <div class="stat">
+        <p>HIGHEST RATING</p>
+        <h2 id="highest">0.0</h2>
+    </div>
+
+    <div class="stat">
+        <p>DIFFERENT GENRES</p>
+        <h2 id="genres">0</h2>
+    </div>
+</div>
+</section>
+
+<!-- MOVIES -->
+
+<section id="movies" style="margin-top:50px">
+
+<h2 class="heading">Explore <span>Tamil Movies</span></h2>
+
+<div class="toolbar">
+
+<input id="search" placeholder="🔍 Search movie..."
+oninput="renderMovies()">
+
+<select id="genre" onchange="renderMovies()">
+<option value="All">All Genres</option>
+<option>Action</option>
+<option>Drama</option>
+<option>Thriller</option>
+<option>Romance</option>
+<option>Crime</option>
+<option>Comedy</option>
+</select>
+
+<select id="year" onchange="renderMovies()">
+<option value="All">All Years</option>
+<option value="2025">2025</option>
+<option value="2026">2026</option>
+</select>
+
+<select id="sort" onchange="renderMovies()">
+<option value="rating">Highest Rating</option>
+<option value="low">Lowest Rating</option>
+<option value="new">Newest First</option>
+</select>
+
+</div>
+
+<div class="movie-grid" id="movieGrid"></div>
+
+<p class="note">
+Click on any movie card to view its complete details.
+Ratings are sample academic data and are not live IMDb ratings.
+Verify release status and film credits before your presentation.
+</p>
+
+</section>
+
+<!-- ANALYSIS -->
+
+<section id="analysis" style="margin-top:55px">
+<h2 class="heading">Movie <span>Analysis</span></h2>
+
+<div class="charts">
+
+<div class="chart">
+<h3>Movie Rating Comparison</h3>
+<canvas id="barChart"></canvas>
+</div>
+
+<div class="chart">
+<h3>Genre Distribution</h3>
+<canvas id="pieChart"></canvas>
+</div>
+
+<div class="chart">
+<h3>Year-wise Average Rating</h3>
+<canvas id="lineChart"></canvas>
+</div>
+
+</div>
+</section>
+
+<!-- RANKINGS -->
+
+<section id="rankings" style="margin-top:50px">
+<h2 class="heading">🏆 Top <span>Rated Movies</span></h2>
+
+<div class="chart table-wrap">
+<table>
+<thead>
+<tr>
+<th>Rank</th>
+<th>Movie Name</th>
+<th>Year</th>
+<th>Genre</th>
+<th>Rating</th>
+</tr>
+</thead>
+<tbody id="ranking"></tbody>
+</table>
+</div>
+</section>
+
+<!-- REPORT -->
+
+<section id="report" style="margin-top:50px">
+<div class="report">
+<h2>📄 Movie Analysis Report</h2>
+<p>Total Movies: <span id="rTotal"></span></p>
+<p>Average Rating: <span id="rAverage"></span>/10</p>
+<p>Highest Rated Movie: <span id="rTop"></span></p>
+<p>Highest Rating: <span id="rHighest"></span></p>
+<p>Analysis Method: Statistical Analysis and Data Visualization</p>
+<br>
+<button onclick="window.print()">Download PDF Report</button>
+</div>
+</section>
+
+</main>
+
+<!-- MOVIE DETAILS MODAL -->
+
+<div class="modal" id="movieModal" onclick="outsideClose(event)">
+
+<div class="modal-content">
+
+<div class="modal-top" id="modalPoster">
+    <h1 id="modalTitle"></h1>
+    <p id="modalSubtitle"></p>
+</div>
+
+<button class="close" onclick="closeMovie()">✕</button>
+
+<div class="details-body">
+
+<h2>🎬 Movie Information</h2>
+
+<div class="details-grid">
+
+    <div class="detail-box">
+        <small>Release Year</small>
+        <h3 id="dYear"></h3>
+    </div>
+
+    <div class="detail-box">
+        <small>Genre</small>
+        <h3 id="dGenre"></h3>
+    </div>
+
+    <div class="detail-box">
+        <small>Rating</small>
+        <h3 id="dRating"></h3>
+    </div>
+
+    <div class="detail-box">
+        <small>Director</small>
+        <h3 id="dDirector"></h3>
+    </div>
+
+    <div class="detail-box">
+        <small>Main Cast</small>
+        <h3 id="dCast"></h3>
+    </div>
+
+    <div class="detail-box">
+        <small>Language</small>
+        <h3>Tamil</h3>
+    </div>
+
+</div>
+
+<h2>📖 Movie Overview</h2>
+<p class="story" id="dStory"></p>
+
+<div class="modal-buttons">
+    <button onclick="closeMovie()">← Back to Movies</button>
+    <button onclick="window.print()">Print Details</button>
+</div>
+
+</div>
+</div>
+</div>
+
+<footer>
+<h3>CINESCOPE | TAMIL MOVIE RATING ANALYSIS</h3>
+<p>Academic Data Analytics Project | 2026</p>
+</footer>
+
+<script>
+
+// MOVIE DATASET
+
+const movies = [
+
+{
+name:"Vidaamuyarchi",
+year:2025,
+genre:"Action",
+rating:7.2,
+director:"Magizh Thirumeni",
+cast:"Ajith Kumar, Trisha, Arjun",
+story:"An action thriller about a man who searches for his missing wife during a journey. The movie explores determination, suspense and survival."
+},
+
+{
+name:"Madha Gaja Raja",
+year:2025,
+genre:"Comedy",
+rating:7.5,
+director:"Sundar C",
+cast:"Vishal, Anjali, Varalaxmi Sarathkumar",
+story:"An entertainer combining comedy, friendship and action."
+},
+
+{
+name:"Dragon",
+year:2025,
+genre:"Comedy",
+rating:8.0,
+director:"Ashwath Marimuthu",
+cast:"Pradeep Ranganathan, Anupama Parameswaran, Kayadu Lohar",
+story:"A college student faces the consequences of his decisions and attempts to rebuild his life."
+},
+
+{
+name:"Veera Dheera Sooran Part 2",
+year:2025,
+genre:"Action",
+rating:7.8,
+director:"S. U. Arun Kumar",
+cast:"Vikram, S. J. Suryah, Suraj Venjaramoodu",
+story:"An action crime drama involving a former criminal who gets pulled into a dangerous situation."
+},
+
+{
+name:"Good Bad Ugly",
+year:2025,
+genre:"Action",
+rating:7.6,
+director:"Adhik Ravichandran",
+cast:"Ajith Kumar, Trisha, Arjun Das",
+story:"An action entertainer about a former gangster whose past returns to challenge his peaceful life."
+},
+
+{
+name:"Retro",
+year:2025,
+genre:"Romance",
+rating:7.4,
+director:"Karthik Subbaraj",
+cast:"Suriya, Pooja Hegde",
+story:"A romantic action drama about love, personal transformation and overcoming a difficult past."
+},
+
+{
+name:"Tourist Family",
+year:2025,
+genre:"Drama",
+rating:8.3,
+director:"Abishan Jeevinth",
+cast:"M. Sasikumar, Simran, Mithun Jai Sankar",
+story:"A family moves to a new place hoping for a better future and encounters challenges while adapting to a new life."
+},
+
+{
+name:"Thug Life",
+year:2025,
+genre:"Action",
+rating:7.1,
+director:"Mani Ratnam",
+cast:"Kamal Haasan, Silambarasan, Trisha",
+story:"A crime drama exploring power, loyalty, relationships and betrayal."
+},
+
+{
+name:"Kuberaa",
+year:2025,
+genre:"Drama",
+rating:7.7,
+director:"Sekhar Kammula",
+cast:"Dhanush, Nagarjuna, Rashmika Mandanna",
+story:"A drama involving contrasting lives, ambition, money and social realities."
+},
+
+{
+name:"Coolie",
+year:2025,
+genre:"Action",
+rating:7.5,
+director:"Lokesh Kanagaraj",
+cast:"Rajinikanth, Nagarjuna, Upendra, Soubin Shahir",
+story:"An action drama centered on a man investigating a dangerous network and confronting powerful enemies."
+},
+
+{
+name:"Madharaasi",
+year:2025,
+genre:"Action",
+rating:7.3,
+director:"A. R. Murugadoss",
+cast:"Sivakarthikeyan, Rukmini Vasanth, Vidyut Jammwal",
+story:"An action thriller involving a dangerous criminal network and an unusual mission."
+},
+
+{
+name:"Bison Kaalamaadan",
+year:2025,
+genre:"Drama",
+rating:7.9,
+director:"Mari Selvaraj",
+cast:"Dhruv Vikram, Anupama Parameswaran",
+story:"A sports drama that explores ambition, determination and social challenges."
+},
+
+{
+name:"Dude",
+year:2025,
+genre:"Romance",
+rating:7.4,
+director:"Keerthiswaran",
+cast:"Pradeep Ranganathan, Mamitha Baiju",
+story:"A youthful romantic entertainer about relationships, emotions and personal decisions."
+},
+
+{
+name:"Idli Kadai",
+year:2025,
+genre:"Drama",
+rating:7.2,
+director:"Dhanush",
+cast:"Dhanush, Nithya Menen",
+story:"A family drama built around identity, family values and personal ambitions."
+},
+
+{
+name:"Sirai",
+year:2025,
+genre:"Drama",
+rating:7.8,
+director:"Suresh Rajakumari",
+cast:"Vikram Prabhu, Anishma Anilkumar",
+story:"A drama exploring justice, responsibility and human relationships."
+},
+
+{
+name:"Retta Thala",
+year:2025,
+genre:"Action",
+rating:7.1,
+director:"Kris Thirukumaran",
+cast:"Arun Vijay, Siddhi Idnani, Tanya Ravichandran",
+story:"An action drama involving identity, conflict and unexpected circumstances."
+},
+
+{
+name:"Bad Girl",
+year:2025,
+genre:"Drama",
+rating:7.3,
+director:"Varsha Bharath",
+cast:"Anjali Sivaraman, Shantipriya",
+story:"A coming-of-age drama exploring relationships, identity and growing up."
+},
+
+{
+name:"John Doe",
+year:2026,
+genre:"Thriller",
+rating:7.2,
+director:"Madhumita Sundararaman",
+cast:"Arjun Das, Sanchana Natarajan, Srishti Singh",
+story:"A crime mystery thriller involving suspense, investigation and unexpected developments."
+},
+
+{
+name:"Niram",
+year:2026,
+genre:"Thriller",
+rating:7.0,
+director:"Check official film credits",
+cast:"Mugen Rao, Preethi Asrani",
+story:"A mystery thriller entry in the 2026 Tamil movie catalogue."
+},
+
+{
+name:"Delivery Boy",
+year:2026,
+genre:"Drama",
+rating:6.9,
+director:"Check official film credits",
+cast:"Leo Sivakumar, Brigida",
+story:"A contemporary action drama included in the 2026 Tamil movie selection."
+}
+
+];
+
+// COLORS
+
+const colors=[
+"#6937a8","#125b83","#a13f65","#326d64",
+"#8c5628","#45458c","#79465f","#315b81",
+"#865c37","#7b3155","#365b89","#3c785f",
+"#834ca3","#995d3b","#396a81","#754a66",
+"#526b43","#694a9b","#3e6876","#865c47"
+];
+
+// MOVIE CARDS
+
+function renderMovies(){
+
+const search=document.getElementById("search").value.toLowerCase();
+const genre=document.getElementById("genre").value;
+const year=document.getElementById("year").value;
+const sort=document.getElementById("sort").value;
+
+let data=movies.filter(m=>
+m.name.toLowerCase().includes(search) &&
+(genre==="All" || m.genre===genre) &&
+(year==="All" || m.year==year)
+);
+
+if(sort==="rating")data.sort((a,b)=>b.rating-a.rating);
+if(sort==="low")data.sort((a,b)=>a.rating-b.rating);
+if(sort==="new")data.sort((a,b)=>b.year-a.year);
+
+document.getElementById("movieGrid").innerHTML=data.length?
+data.map(m=>{
+
+let index=movies.indexOf(m);
+
+return `
+<div class="movie" onclick="openMovie(${index})">
+
+    <div class="poster"
+    style="background:linear-gradient(145deg,${colors[index]},#10172e)">
+
+        <span class="year">${m.year}</span>
+
+        <h2>${m.name}</h2>
+
+    </div>
+
+    <div class="movie-info">
+
+        <h3>${m.name}</h3>
+
+        <p>${m.genre} | ${m.year}</p>
+
+        <p class="rating">⭐ ${m.rating.toFixed(1)}/10</p>
+
+        <p class="click-text">Click to view full details →</p>
+
+    </div>
+
+</div>`;
+}).join("")
+:"<p>No movies found.</p>";
+
+}
+
+// OPEN MOVIE DETAILS
+
+function openMovie(index){
+
+const m=movies[index];
+
+document.getElementById("modalTitle").innerText=m.name;
+
+document.getElementById("modalSubtitle").innerText=
+m.genre+" | "+m.year+" | ⭐ "+m.rating+"/10";
+
+document.getElementById("modalPoster").style.background=
+`linear-gradient(135deg,${colors[index]},#10172e)`;
+
+document.getElementById("dYear").innerText=m.year;
+document.getElementById("dGenre").innerText=m.genre;
+document.getElementById("dRating").innerText="⭐ "+m.rating+"/10";
+document.getElementById("dDirector").innerText=m.director;
+document.getElementById("dCast").innerText=m.cast;
+document.getElementById("dStory").innerText=m.story;
+
+document.getElementById("movieModal").style.display="flex";
+
+document.body.style.overflow="hidden";
+
+}
+
+// CLOSE MOVIE DETAILS
+
+function closeMovie(){
+
+document.getElementById("movieModal").style.display="none";
+
+document.body.style.overflow="auto";
+
+}
+
+function outsideClose(event){
+
+if(event.target.id==="movieModal"){
+closeMovie();
+}
+
+}
+
+document.addEventListener("keydown",function(e){
+
+if(e.key==="Escape"){
+closeMovie();
+}
+
+});
+
+// DASHBOARD
+
+function updateDashboard(){
+
+const average=
+movies.reduce((s,m)=>s+m.rating,0)/movies.length;
+
+const top=
+[...movies].sort((a,b)=>b.rating-a.rating)[0];
+
+document.getElementById("total").innerText=movies.length;
+document.getElementById("average").innerText=average.toFixed(2);
+document.getElementById("highest").innerText=top.rating.toFixed(1);
+document.getElementById("genres").innerText=
+new Set(movies.map(m=>m.genre)).size;
+
+document.getElementById("rTotal").innerText=movies.length;
+document.getElementById("rAverage").innerText=average.toFixed(2);
+document.getElementById("rTop").innerText=top.name;
+document.getElementById("rHighest").innerText=top.rating;
+
+}
+
+// RANKINGS
+
+function updateRankings(){
+
+const sorted=[...movies].sort((a,b)=>b.rating-a.rating);
+
+document.getElementById("ranking").innerHTML=
+sorted.map((m,i)=>`
+<tr>
+<td>#${i+1}</td>
+<td>${m.name}</td>
+<td>${m.year}</td>
+<td>${m.genre}</td>
+<td>⭐ ${m.rating.toFixed(1)}</td>
+</tr>
+`).join("");
+
+}
+
+// CHARTS
+
+Chart.defaults.color="#d1d5e5";
+Chart.defaults.borderColor="#39415a";
+
+new Chart(document.getElementById("barChart"),{
+type:"bar",
+data:{
+labels:movies.map(m=>m.name),
+datasets:[{
+label:"Movie Rating",
+data:movies.map(m=>m.rating),
+backgroundColor:"#8563ed",
+borderRadius:5
+}]
+},
+options:{
+responsive:true,
+scales:{
+y:{min:0,max:10},
+x:{ticks:{maxRotation:60,minRotation:45}}
+}
+}
+});
+
+const genreNames=[...new Set(movies.map(m=>m.genre))];
+
+new Chart(document.getElementById("pieChart"),{
+type:"doughnut",
+data:{
+labels:genreNames,
+datasets:[{
+data:genreNames.map(g=>movies.filter(m=>m.genre===g).length),
+backgroundColor:colors.slice(0,genreNames.length)
+}]
+},
+options:{responsive:true,plugins:{legend:{position:"bottom"}}}
+});
+
+const years=[2025,2026];
+
+new Chart(document.getElementById("lineChart"),{
+type:"line",
+data:{
+labels:years,
+datasets:[{
+label:"Average Movie Rating",
+data:years.map(y=>{
+let group=movies.filter(m=>m.year===y);
+return group.reduce((s,m)=>s+m.rating,0)/group.length;
+}),
+borderColor:"#14c9d9",
+backgroundColor:"#14c9d9",
+tension:.4,
+pointRadius:6
+}]
+},
+options:{
+responsive:true,
+scales:{y:{min:0,max:10}}
+}
+});
+
+// INITIALIZE
+
+updateDashboard();
+renderMovies();
+updateRankings();
+
+</script>
+
+</body>
+</html>
